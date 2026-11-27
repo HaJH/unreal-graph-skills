@@ -94,6 +94,7 @@ const INHERITS_PINS = {
   TextureSampleParameterCube: "TextureSample",
   TextureSampleParameterVolume: "TextureSample",
   TextureSampleParameterSubUV: "TextureSample",
+  ParticleSubUV: "TextureSample",
 };
 
 const build = () => {
