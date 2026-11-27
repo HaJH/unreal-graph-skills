@@ -345,6 +345,56 @@ NODES.Convert = {
   },
 };
 
+// ---- Get / Set Material Attributes ---------------------------------------------------------
+// Both take their pins from the attributes picked on the node, not from the class, so the
+// generated entries have none. `attributes` is [[pinName, attributeGuid], ...] in pin order: the
+// Guid is the engine's id for the material property (AttributeGetTypes / AttributeSetTypes), the
+// name is the label the editor shows for it.
+//
+//   { id: "get", type: "GetMaterialAttributes", attributes: [["BaseColor", "69B8…"]], in: { Input: "ma" } }
+//   { id: "set", type: "SetMaterialAttributes", attributes: [["Base Color", "69B8…"]],
+//     in: { MaterialAttributes: "ma", "Base Color": "tint" } }
+//
+// Get's first output, MaterialAttributes, passes its input through; a consumer taps the others by
+// name (`get.BaseColor`). Its input is the unnamed required pin the editor draws. Set's first input
+// is the attributes it starts from, and each attribute input lives in `Inputs(i + 1)` beside it.
+const plainOut = (name) => [name, "", { plain: true }];
+const attributesOf = (node) => node.attributes ?? [];
+
+NODES.GetMaterialAttributes = {
+  expression: "MaterialExpressionGetMaterialAttributes",
+  in: [["Input", { required: true, unnamed: true }]],
+  outs: (node) => [plainOut("MaterialAttributes"), ...attributesOf(node).map(([name]) => plainOut(name))],
+  out: [plainOut("MaterialAttributes")],
+  buildProps: (node, wiredOf) => {
+    const source = wiredOf("Input");
+    return [
+      ...(source ? [`MaterialAttributes=(${source.ref})`] : []),
+      ...attributesOf(node).map(([, id], i) => `AttributeGetTypes(${i})=${id}`),
+      ...attributesOf(node).map(([name], i) => `Outputs(${i + 1})=(OutputName="${name}")`),
+    ];
+  },
+};
+
+NODES.SetMaterialAttributes = {
+  expression: "MaterialExpressionSetMaterialAttributes",
+  pins: (node) => [["MaterialAttributes", { required: true }],
+    ...attributesOf(node).map(([name]) => [name, { required: true }])],
+  in: [],
+  out: [plainOut("Output")],
+  buildProps: (node, wiredOf) => {
+    const base = wiredOf("MaterialAttributes");
+    return [
+      `Inputs(0)=(${base ? base.ref : ""})`,
+      ...attributesOf(node).map(([name], i) => {
+        const source = wiredOf(name);
+        return `Inputs(${i + 1})=(${source ? `${source.ref},` : ""}InputName="${name}")`;
+      }),
+      ...attributesOf(node).map(([, id], i) => `AttributeSetTypes(${i})=${id}`),
+    ];
+  },
+};
+
 // Unreal's string export escapes the backslash first, then the quotes, then the line breaks —
 // getting that order wrong turns a multi-line HLSL body into an unterminated property.
 export function t3dString(s) {

@@ -136,6 +136,23 @@ Declare the outputs by `outputCount`, not by writing `ConvertOutputs` entries: t
 the node as many outputs as that array is long, and the emitter pads it to the count. See
 `examples/material/packed-mask-split.spec.mjs`.
 
+`GetMaterialAttributes` and `SetMaterialAttributes` take their pins from the attributes picked
+on the node. `attributes` lists them as `[pinName, attributeGuid]` in pin order — the Guid is the
+engine's id for the material property, the name the label the editor shows (`BaseColor` on Get,
+`Base Color` on Set). Get's input is `Input` and its first output `MaterialAttributes` passes it
+through; Set's first input is `MaterialAttributes`, the set it starts from:
+
+```js
+{ id: "set", type: "SetMaterialAttributes", attributes: [["Base Color", "69B8D336…"]],
+  in: { MaterialAttributes: "base", "Base Color": "tint" } }
+{ id: "get", type: "GetMaterialAttributes", attributes: [["BaseColor", "69B8D336…"]],
+  in: { Input: "set" } }
+{ id: "out", type: "MaterialOutput", in: { "Base Color": "get.BaseColor" } }
+```
+
+Read the Guids off a real copy (`AttributeGetTypes(i)` / `AttributeSetTypes(i)`). See
+`examples/material/attribute-override.spec.mjs`.
+
 **Don't rewrite a primitive the engine already ships in the right shape** — gradients, easing
 curves, panners, and `Noise` where the graph really is 3D. Reproducing those in HLSL buys
 nothing and hides settings in a node nobody opens.
