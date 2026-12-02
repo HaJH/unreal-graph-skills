@@ -396,6 +396,16 @@ NODES.SetMaterialAttributes = {
   },
 };
 
+// ---- Break Material Attributes -------------------------------------------------------------
+// The header scrape finds no input: the node's one input is an FMaterialAttributesInput property,
+// `MaterialAttributes`, which the editor draws as the required pin "Attr".
+//
+//   { id: "brk", type: "BreakMaterialAttributes", in: { Attr: "ma" } }   ... consumers read brk.Roughness
+NODES.BreakMaterialAttributes = {
+  ...NODES.BreakMaterialAttributes,
+  in: [["Attr", { prop: "MaterialAttributes", required: true }]],
+};
+
 // Unreal's string export escapes the backslash first, then the quotes, then the line breaks —
 // getting that order wrong turns a multi-line HLSL body into an unterminated property.
 export function t3dString(s) {
