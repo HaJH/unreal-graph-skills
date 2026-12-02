@@ -73,8 +73,27 @@ const TWEAKS = {
     ],
     pinOpts: { UVs: { sub: "byte", value: "0" } },
     node: { AdvancedPinDisplay: "Shown" },
+    // A mip mode other than None shows the inputs it reads, under the names the editor gives them,
+    // and the MipValueMode pin carries the mode: paste reads the pin, so a pin left at "None" would
+    // undo the property. A mode missing here stops the emit instead of dropping its inputs.
+    modes: {
+      TMVM_Derivative: {
+        label: "Derivative (explicit derivative to compute mip level)",
+        pins: [["DDX(UVs)", { prop: "CoordinatesDX" }], ["DDY(UVs)", { prop: "CoordinatesDY" }]],
+      },
+    },
   },
 };
+
+// Classes that build their pins at run time, so the generated table has none or the wrong ones.
+// Read off an editor export: an input is [pin, property], every output is plain.
+const RUNTIME_PINS = {
+  RuntimeVirtualTextureSample: {
+    in: [["UVs", "Coordinates"], ["World Position", "WorldPosition"]],
+    out: ["BaseColor", "Specular", "Roughness", "Normal", "WorldHeight", "Mask", "Displacement", "Mask4"].map((n) => [n]),
+  },
+};
+RUNTIME_PINS.RuntimeVirtualTextureSampleParameter = RUNTIME_PINS.RuntimeVirtualTextureSample;
 
 // Names worth typing, where Unreal's class name is not the one anybody uses.
 const ALIASES = {
@@ -101,9 +120,10 @@ const build = () => {
   const nodes = {};
   for (const [short, rawApi] of Object.entries(UE_EXPRESSIONS)) {
     const base = INHERITS_PINS[short];
-    const api = base && rawApi.in.length === 0
+    const inherited = base && rawApi.in.length === 0
       ? { ...UE_EXPRESSIONS[base], ...rawApi, in: UE_EXPRESSIONS[base].in, out: UE_EXPRESSIONS[base].out }
       : rawApi;
+    const api = RUNTIME_PINS[short] ? { ...inherited, ...RUNTIME_PINS[short] } : inherited;
     const tweak = TWEAKS[base ?? short] ?? {};
     const values = VALUE_PINS[short];
 
@@ -127,6 +147,22 @@ const build = () => {
       ...(tweak.node ? { node: tweak.node } : {}),
       ...(api.renames ? { pinNamesVary: true } : {}),
     };
+    if (tweak.modes) {
+      const fixedPins = nodes[short].in;
+      const modeOf = (props) => {
+        const mode = props?.MipValueMode;
+        if (!mode || mode === "TMVM_None") return null;
+        if (!tweak.modes[mode]) throw new Error(`${short}: MipValueMode ${mode} is not in the node table`);
+        return tweak.modes[mode];
+      };
+      nodes[short].pins = (node) => {
+        const mode = modeOf(node.props);
+        if (!mode) return fixedPins;
+        const at = fixedPins.findIndex(([name]) => name === "Apply View MipBias" || name === "MipValueMode");
+        return [...fixedPins.slice(0, at), ...mode.pins, ...fixedPins.slice(at)];
+      };
+      nodes[short].pinDefaults = (props) => (modeOf(props) ? { MipValueMode: modeOf(props).label } : {});
+    }
   }
   for (const [alias, target] of Object.entries(ALIASES)) {
     if (nodes[target] && alias !== target) nodes[alias] = nodes[target];
@@ -149,6 +185,8 @@ NODES.MaterialOutput = {
     ["Normal", {}], ["Tangent", {}], ["World Position Offset", {}],
     ["Subsurface Color", {}], ["Ambient Occlusion", {}], ["Refraction", {}],
     ["Pixel Depth Offset", {}],
+    // Only drives anything on a material with Use Material Attributes on; its other pins are then unused.
+    ["Material Attributes", {}],
   ],
 };
 // A material whose domain is User Interface exposes a much smaller root: colour goes to
