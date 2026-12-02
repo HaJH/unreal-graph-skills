@@ -195,6 +195,11 @@ NODES.MaterialOutput = {
     ["Normal", {}], ["Tangent", {}], ["World Position Offset", {}],
     ["Subsurface Color", {}], ["Ambient Occlusion", {}], ["Refraction", {}],
     ["Pixel Depth Offset", {}],
+    // Nanite displacement: drives anything only with displacement enabled on the material.
+    ["Displacement", {}],
+    // A Volume domain material titles Base Color "Albedo" and Subsurface Color "Extinction"; the
+    // pasted pin must carry the label the target root shows.
+    ["Albedo", {}], ["Extinction", {}],
     // Shown only up to the material's Num Customized UVs; the pin feeds that texture coordinate index.
     ...Array.from({ length: 8 }, (_, i) => [`Customized UV${i}`, {}]),
     // Only drives anything on a material with Use Material Attributes on; its other pins are then unused.
