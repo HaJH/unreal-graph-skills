@@ -77,6 +77,10 @@ const TWEAKS = {
     // and the MipValueMode pin carries the mode: paste reads the pin, so a pin left at "None" would
     // undo the property. A mode missing here stops the emit instead of dropping its inputs.
     modes: {
+      TMVM_MipLevel: {
+        label: "MipLevel (absolute, 0 is full resolution)",
+        pins: [["Level", { prop: "MipValue" }]],
+      },
       TMVM_Derivative: {
         label: "Derivative (explicit derivative to compute mip level)",
         pins: [["DDX(UVs)", { prop: "CoordinatesDX" }], ["DDY(UVs)", { prop: "CoordinatesDY" }]],
