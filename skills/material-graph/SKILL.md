@@ -46,7 +46,6 @@ export default {
     { id: "pan", type: "Panner", in: { Coordinate: "uv", Speed: "speed" } },
 
     // "node.PinName" taps a specific output; bare "node" takes the first one.
-    // "node.PinName:raw" leaves the output's mask off the wire: it reads the expression's whole value.
     { id: "mul", type: "Multiply", in: { A: "fresnel", B: "noise.R" } },
 
     { id: "out", type: "MaterialOutput", in: { "Emissive Color": "mul" } },

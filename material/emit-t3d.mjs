@@ -52,11 +52,7 @@ export function emitT3D(spec) {
   const links = [];
   for (const node of nodes) {
     for (const [pinName, target] of Object.entries(node.in ?? {})) {
-      // A `:raw` tail ("node.RGB:raw") writes the wire without the output's mask, so it reads the
-      // expression's whole value -- what a wire drawn before the output carried a mask still does
-      // (SceneColor's first output reads RGBA through it, RGB through a masked one).
-      const raw = String(target).endsWith(":raw");
-      const [fromId, fromPin] = (raw ? String(target).slice(0, -4) : String(target)).split(".");
+      const [fromId, fromPin] = String(target).split(".");
       const source = byId.get(fromId);
       if (!source) throw new Error(`"${node.id}.${pinName}" points at unknown node "${fromId}"`);
       const outputs = outsOf(source);
@@ -74,7 +70,7 @@ export function emitT3D(spec) {
           pin: output[0],
           dir: "out",
           outputIndex: outputs.indexOf(output),
-          mask: raw ? undefined : output[2]?.mask,
+          mask: output[2]?.mask,
         },
         to: { id: node.id, pin: pinName, dir: "in" },
       });

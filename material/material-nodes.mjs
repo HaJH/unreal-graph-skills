@@ -98,12 +98,6 @@ const RUNTIME_PINS = {
   },
 };
 RUNTIME_PINS.RuntimeVirtualTextureSampleParameter = RUNTIME_PINS.RuntimeVirtualTextureSample;
-// One pin per feature level after Default, built from the engine's feature level names; the value
-// lives in Inputs(i), i the feature level number (removed levels keep their slot).
-RUNTIME_PINS.FeatureLevelSwitch = {
-  in: [["Default"], ...["ES2", "ES3_1", "SM4_REMOVED", "SM5", "SM6"].map((n, i) => [n, `Inputs(${i})`])],
-  out: [["Output"]],
-};
 
 // Names worth typing, where Unreal's class name is not the one anybody uses.
 const ALIASES = {
@@ -195,8 +189,6 @@ NODES.MaterialOutput = {
     ["Normal", {}], ["Tangent", {}], ["World Position Offset", {}],
     ["Subsurface Color", {}], ["Ambient Occlusion", {}], ["Refraction", {}],
     ["Pixel Depth Offset", {}],
-    // Shown only up to the material's Num Customized UVs; the pin feeds that texture coordinate index.
-    ...Array.from({ length: 8 }, (_, i) => [`Customized UV${i}`, {}]),
     // Only drives anything on a material with Use Material Attributes on; its other pins are then unused.
     ["Material Attributes", {}],
   ],
