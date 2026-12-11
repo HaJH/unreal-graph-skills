@@ -2,7 +2,7 @@
 //
 // Source: Engine/Plugins/FX/Niagara/Source/NiagaraEditor/Private/NiagaraEditorCommon.cpp
 //         (FNiagaraOpInfo::Init)
-// Engine: F:/UE_5.8
+// Engine: F:/UE_5.9
 //
 // Pin names, order, types, per-pin defaults and labels are the engine's own rather than a
 // guess. `def` is the op's own default -- not the type's -- which is why Lerp's B is 1.0.

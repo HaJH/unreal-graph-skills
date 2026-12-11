@@ -140,7 +140,7 @@ pin's inline default is derived from it. A value lives twice in a material's T3D
 reads the pin when pasting, so a mismatch renders fine and pastes in wrong; the emitter refuses
 to emit when the two drift. Niagara has no such trap, because a value lives only on the pin.
 
-**274 expressions, generated from the engine.** `material/ue-material-api.mjs` is produced by
+**276 expressions, generated from the engine.** `material/ue-material-api.mjs` is produced by
 `material/generate-ue-api.mjs` reading an installed Unreal — pin names, pin order and output
 shapes are the engine's own, not a transcription. Use the Unreal class name without the
 `MaterialExpression` prefix (`Multiply`, `TextureSample`, `Fresnel`, `ComponentMask`), plus

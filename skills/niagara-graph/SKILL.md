@@ -192,7 +192,7 @@ same sweep, by correlating each Input node's stated index with its own pin's typ
 **They move with the engine version.** An `FNiagaraVariable` stores its type as a
 runtime registry index and the T3D carries it verbatim. It is stable across editor restarts —
 verified by taking the same copy twice across a restart — but a UE 5.1 capture has
-`NiagaraParameterMap` at 69 where 5.8 has 95. Only `Input`, `CustomHlsl` and the
+`NiagaraParameterMap` at 69 where 5.8 has 95 and 5.9 has 98. Only `Input`, `CustomHlsl` and the
 `If`/`Select`/`StaticSwitch` family need one; a Map Get → ops → Map Set graph never touches it.
 The emitter throws with instructions rather than emitting a wrong index.
 `reference/ENCODING-NIAGARA.md` documents how to reharvest the table.

@@ -93,7 +93,7 @@ export default {
 
 ## Available node types
 
-**274 expressions, generated from the engine.** `material/ue-material-api.mjs` is produced by
+**276 expressions, generated from the engine.** `material/ue-material-api.mjs` is produced by
 `material/generate-ue-api.mjs` reading an installed Unreal, so every pin name, pin order and
 output shape is the engine's own rather than a guess. Use the Unreal class name without the
 `MaterialExpression` prefix — `Multiply`, `TextureSample`, `Fresnel`, `Panner`,

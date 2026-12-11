@@ -200,7 +200,7 @@ That looked like the one thing that could sink hand-authored payloads. It does n
 - Two captures of the same graph, taken across a **full editor restart**, were byte-identical.
   The index is stable for a given engine build and plugin set.
 - It is *not* portable across engine versions: a UE 5.1 capture on blueprintue.com shows
-  `NiagaraParameterMap` at 69, where UE 5.8 has 95.
+  `NiagaraParameterMap` at 69, where UE 5.8 has 95 and UE 5.9 has 98.
 - Only nodes with an `FNiagaraVariable` property are affected — `Input`, `CustomHlsl`'s
   `Signature`, and the `OutputVars` of `If` / `Select` / `StaticSwitch`. A graph of
   Map Get → ops → Map Set does not touch it.
@@ -213,18 +213,18 @@ to survive a session — and the whole stack clipboard qualifies — should carr
 instead. `InputType` does exactly that, which is why the stack payload needs the registry only for
 the one property that still stores an index (`Linked`).
 
-Observed on UE 5.8:
+Observed:
 
-| Index | Type |
-|---|---|
-| 73 | `NiagaraDataInterfaceArrayFloat4` |
-| 74 | `NiagaraDataInterfaceArrayColor` |
-| 95 | `NiagaraParameterMap` |
-| 99 | `NiagaraFloat` |
-| 101 | `NiagaraInt32` |
-| 103 | `Vector2f` |
-| 106 | `LinearColor` |
-| 107 | `NiagaraPosition` |
+| UE 5.8 | UE 5.9 | Type |
+|---|---|---|
+| 73 | 76 | `NiagaraDataInterfaceArrayFloat4` |
+| 74 | 77 | `NiagaraDataInterfaceArrayColor` |
+| 95 | 98 | `NiagaraParameterMap` |
+| 99 | 102 | `NiagaraFloat` |
+| 101 | 104 | `NiagaraInt32` |
+| 103 | 106 | `Vector2f` |
+| 106 | 109 | `LinearColor` |
+| 107 | 110 | `NiagaraPosition` |
 
 Regenerate the table from a fresh capture when moving engine version.
 
